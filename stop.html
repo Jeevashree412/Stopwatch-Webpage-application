@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stopwatch App</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-image: url('https://img.freepik.com/premium-photo/background-watercolor-pastel-mint-green-pink-spring-meadow-background-with-2d-design_655090-2011493.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: rgba(255, 192, 203, 0.85); /* Pale pink with transparency */
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+      text-align: center;
+      width: 340px;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      color: #333;
+      font-size: 1.8em;
+    }
+
+    .clock {
+      font-size: 1.1em;
+      margin-bottom: 15px;
+      color: #444;
+    }
+
+    .display {
+      font-size: 2em;
+      margin-bottom: 20px;
+      color: #222;
+      font-weight: bold;
+    }
+
+    .buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .buttons button {
+      padding: 10px 15px;
+      font-size: 1em;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background-color: #fff9c4; /* Light yellow */
+      color: #333;
+      transition: background 0.3s;
+    }
+
+    .buttons button:hover {
+      background-color: #fff176; /* Slightly deeper yellow on hover */
+      box-shadow: 0 0 8px rgba(255, 241, 118, 0.6);
+    }
+
+    .lap-list {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+      max-height: 200px;
+      overflow-y: auto;
+      text-align: left;
+    }
+
+    .lap-list li {
+      background: #f8d7da;
+      margin: 5px 0;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 0.95em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⏱️ Stopwatch</h1>
+    <div class="clock" id="realTimeClock">Current Time: --:--:--</div>
+    <div class="display" id="timeDisplay">00:00:00.000</div>
+    <div class="buttons">
+      <button id="startBtn">Start</button>
+      <button id="pauseBtn">Pause</button>
+      <button id="resetBtn">Reset</button>
+      <button id="lapBtn">Lap</button>
+    </div>
+    <ul id="laps" class="lap-list"></ul>
+  </div>
+
+  <script>
+    let startTime = 0;
+    let elapsedTime = 0;
+    let timerInterval;
+    let lapTimes = [];
+
+    const timeDisplay = document.getElementById("timeDisplay");
+    const realTimeClock = document.getElementById("realTimeClock");
+    const startBtn = document.getElementById("startBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const lapBtn = document.getElementById("lapBtn");
+    const lapsList = document.getElementById("laps");
+
+    function formatStopwatchTime(ms) {
+      const hours = String(Math.floor(ms / 3600000)).padStart(2, '0');
+      const minutes = String(Math.floor((ms % 3600000) / 60000)).padStart(2, '0');
+      const seconds = String(Math.floor((ms % 60000) / 1000)).padStart(2, '0');
+      const milliseconds = String(ms % 1000).padStart(3, '0');
+      return `${hours}:${minutes}:${seconds}.${milliseconds}`;
+    }
+
+    function updateDisplay() {
+      timeDisplay.textContent = formatStopwatchTime(elapsedTime);
+    }
+
+    function startTimer() {
+      startTime = Date.now() - elapsedTime;
+      timerInterval = setInterval(() => {
+        elapsedTime = Date.now() - startTime;
+        updateDisplay();
+      }, 10);
+    }
+
+    function pauseTimer() {
+      clearInterval(timerInterval);
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      elapsedTime = 0;
+      lapTimes = [];
+      updateDisplay();
+      lapsList.innerHTML = '';
+    }
+
+    function recordLap() {
+      const lapTime = formatStopwatchTime(elapsedTime);
+      lapTimes.push(lapTime);
+      const lapItem = document.createElement("li");
+      lapItem.textContent = `Lap ${lapTimes.length}: ${lapTime}`;
+      lapsList.appendChild(lapItem);
+    }
+
+    function updateRealTimeClock() {
+      const now = new Date();
+      const hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      const hour12 = String(hours % 12 || 12).padStart(2, '0');
+      const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const day = dayNames[now.getDay()];
+      realTimeClock.textContent = `Current Time: ${day}, ${hour12}:${minutes}:${seconds} ${ampm}`;
+    }
+
+    setInterval(updateRealTimeClock, 1000);
+
+    startBtn.addEventListener("click", startTimer);
+    pauseBtn.addEventListener("click", pauseTimer);
+    resetBtn.addEventListener("click", resetTimer);
+    lapBtn.addEventListener("click", recordLap);
+  </script>
+</body>
+</html>
